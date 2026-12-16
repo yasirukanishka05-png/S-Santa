@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Santa 🎄</title>
+<!-- =========================================================
+     SETTINGS — these are the only two lines you need to edit
+     ========================================================= -->
+<script>
+  // Put your admin password here, inside the quotes. Example: "santa123"
+  const ADMIN_PASSWORD = "";
+
+  // (Optional) Paste the "Game code" from the admin panel here so the game
+  // loads even when the site is opened without the #... part of the link.
+  const GAME_CODE = "";
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#06231b;--pine:#0b3b2c;--pine2:#11533e;--red:#d62839;--red2:#a51c2b;
+  --gold:#f5c451;--gold2:#c9962a;--snow:#fffdf7;--ink:#17261f;--muted:#5f7068;--line:#e4ece7;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{
+  min-height:100vh;color:var(--snow);font:16px/1.55 Fredoka,system-ui,sans-serif;overflow-x:clip;
+  background:
+    radial-gradient(1200px 600px at 50% -10%,#1d6b4f 0%,transparent 60%),
+    radial-gradient(800px 500px at 100% 100%,#3a0d14 0%,transparent 60%),
+    linear-gradient(180deg,var(--pine) 0%,var(--night) 100%);
+  background-attachment:fixed;
+}
+button,input{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:16px;min-height:46px;padding:10px 20px;font-weight:600;transition:transform .15s,box-shadow .15s,background .15s}
+button:active{transform:translateY(1px) scale(.98)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== snow + lights ===== -->
+<style>
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:fall linear infinite}
+@keyframes fall{0%{transform:translate(0,0)}50%{transform:translate(18px,55vh)}100%{transform:translate(-6px,112vh)}}
+.lights{position:relative;z-index:2;width:100%;height:64px;display:block}
+.bulb{animation:twinkle 1.6s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.35}}
+.lock{position:fixed;top:14px;right:14px;z-index:20;width:50px;height:50px;min-height:0;padding:0;border-radius:50%;
+  background:#ffffff1f;backdrop-filter:blur(6px);border:1.5px solid #ffffff40;display:grid;place-items:center;color:var(--snow)}
+.lock:hover{background:var(--red)}
+.lock svg{width:22px;height:22px}
+</style>
+<div id="snow" aria-hidden="true"></div>
+<svg class="lights" viewBox="0 0 1000 64" preserveAspectRatio="none" aria-hidden="true" id="lights"></svg>
+<button class="lock" id="lockBtn" type="button" aria-label="Admin" title="Admin">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="11" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/><circle cx="12" cy="16" r="1.3" fill="currentColor"/></svg>
+</button>
+
+<!-- ===== hero ===== -->
+<style>
+main{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:0 16px 60px}
+.hero{text-align:center;padding:6px 0 26px}
+.hero h1{font-family:"Mountains of Christmas",Fredoka,serif;font-weight:700;font-size:clamp(52px,13vw,96px);line-height:.95;margin:0;
+  color:var(--snow);text-shadow:0 4px 0 var(--red2),0 10px 30px #0008}
+.hero h1 span{color:var(--gold);text-shadow:0 4px 0 var(--gold2),0 10px 30px #0008}
+.hero p{margin:14px auto 0;max-width:520px;font-size:18px;color:#d7eadf}
+.scene{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin-top:18px;height:120px}
+.scene svg{height:100%;width:auto;filter:drop-shadow(0 8px 14px #0007)}
+.star{transform-origin:50% 50%;animation:glow 2.2s ease-in-out infinite}
+@keyframes glow{50%{transform:scale(1.15);filter:brightness(1.3)}}
+</style>
+<main>
+<section class="hero">
+  <h1>Secret <span>Santa</span></h1>
+  <p id="tagline">Pick your name to find out who you're getting a gift for this Christmas! 🎁</p>
+  <div class="scene" aria-hidden="true">
+    <svg viewBox="0 0 70 80"><rect x="6" y="30" width="58" height="48" rx="6" fill="#2f8f5b"/><rect x="31" y="30" width="8" height="48" fill="#f5c451"/><rect x="2" y="22" width="66" height="14" rx="4" fill="#38a86a"/><rect x="31" y="22" width="8" height="14" fill="#f5c451"/><path d="M35 22c-6-14-24-14-20-4 3 6 14 5 20 4zM35 22c6-14 24-14 20-4-3 6-14 5-20 4z" fill="#f5c451"/></svg>
+    <svg viewBox="0 0 120 150">
+      <polygon class="star" points="60,2 66,16 81,16 69,25 74,40 60,31 46,40 51,25 39,16 54,16" fill="#f5c451"/>
+      <polygon points="60,28 98,78 22,78" fill="#1f7a4f"/><polygon points="60,52 108,110 12,110" fill="#176845"/><polygon points="60,80 116,140 4,140" fill="#11573a"/>
+      <rect x="52" y="138" width="16" height="12" fill="#6b3d22"/>
+      <circle cx="48" cy="70" r="4" fill="#d62839"/><circle cx="74" cy="96" r="4" fill="#f5c451"/><circle cx="40" cy="104" r="4" fill="#fff"/><circle cx="82" cy="126" r="4" fill="#d62839"/><circle cx="34" cy="130" r="4" fill="#f5c451"/><circle cx="64" cy="118" r="4" fill="#fff"/>
+    </svg>
+    <svg viewBox="0 0 70 80"><rect x="8" y="26" width="54" height="52" rx="6" fill="#d62839"/><rect x="31" y="26" width="8" height="52" fill="#fff"/><rect x="4" y="18" width="62" height="14" rx="4" fill="#e8384a"/><rect x="31" y="18" width="8" height="14" fill="#fff"/><path d="M35 18c-6-14-24-14-20-4 3 6 14 5 20 4zM35 18c6-14 24-14 20-4-3 6-14 5-20 4z" fill="#fff"/></svg>
+  </div>
+</section>
+
+<!-- ===== cards ===== -->
+<style>
+.card{position:relative;background:var(--snow);color:var(--ink);border-radius:26px;padding:26px 22px;box-shadow:0 24px 60px #0007}
+.card::before{content:"";position:absolute;left:18px;right:18px;top:-10px;height:22px;border-radius:14px;
+  background:repeating-linear-gradient(-45deg,var(--red) 0 14px,#fff 14px 28px);box-shadow:0 4px 10px #0004}
+.card h2{font-family:"Mountains of Christmas",Fredoka,serif;font-size:clamp(30px,6vw,40px);line-height:1.05;margin:6px 0 6px;color:var(--pine)}
+.sub{color:var(--muted);margin:0 0 16px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.field{flex:1 1 200px;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:16px;padding:10px 16px;min-height:50px}
+.field:focus{border-color:var(--pine2)}
+.btn-red{background:var(--red);color:#fff;box-shadow:0 6px 0 var(--red2)}
+.btn-red:hover{background:#e6334a}
+.btn-gold{background:var(--gold);color:#3b2a00;box-shadow:0 6px 0 var(--gold2)}
+.btn-ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn-ghost:hover{border-color:var(--pine2)}
+.msg{min-height:24px;margin:10px 0 0;font-weight:500;color:var(--red)}
+.msg.ok{color:var(--pine2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:20px}
+.name-btn{background:#fff;color:var(--ink);border:2px solid var(--line);min-height:58px;font-size:17px;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center;gap:8px}
+.name-btn:hover{border-color:var(--red);background:#fff4f5;transform:translateY(-2px);box-shadow:0 8px 18px #d6283922}
+.name-btn::before{content:"🎅";font-size:18px}
+.empty{text-align:center;padding:18px 6px}
+.empty .big{font-size:56px;line-height:1}
+</style>
+
+<!-- PICK -->
+<section class="card" id="pick">
+  <h2>Pick your name</h2>
+  <p class="sub">Tap your name below, or type it and press Enter.</p>
+  <form id="typeForm" class="row" autocomplete="off">
+    <input class="field" id="typeIn" placeholder="Your name…" aria-label="Your name">
+    <button class="btn-red" type="submit">Enter</button>
+  </form>
+  <p class="msg" id="pickMsg"></p>
+  <div class="grid" id="grid"></div>
+</section>
+
+<!-- NO GAME -->
+<section class="card empty hide" id="nogame">
+  <div class="big">⛄</div>
+  <h2>The game isn't ready yet</h2>
+  <p class="sub" style="margin:0">Hang on until the organizer adds the names and shares the link.</p>
+</section>
+
+<!-- CONFIRM -->
+<style>
+.center{text-align:center}
+.pin{display:block;margin:0 auto;width:150px;text-align:center;font:700 40px/1 Fredoka,sans-serif;letter-spacing:.3em;padding:12px 0 12px .3em;border:3px solid var(--line);border-radius:18px;background:#fff;color:var(--ink)}
+.pin:focus{border-color:var(--red)}
+.pin.bad{animation:nope .4s}
+@keyframes nope{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.who{font-family:"Mountains of Christmas",Fredoka,serif;font-size:clamp(40px,10vw,60px);line-height:1;margin:4px 0 14px;color:var(--red);overflow-wrap:anywhere}
+</style>
+<section class="card center hide" id="confirm">
+  <p class="sub" style="margin:8px 0 0">Hi</p>
+  <div class="who" id="confirmName"></div>
+  <p class="sub">Enter your 2-digit PIN to open your gift.</p>
+  <form id="pinForm" autocomplete="off">
+    <input class="pin" id="pinIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="••" aria-label="Your PIN">
+    <p class="msg" id="pinMsg"></p>
+    <div class="row" style="justify-content:center">
+      <button class="btn-red" id="yesBtn" type="submit">🎁 Open my gift</button>
+      <button class="btn-ghost" id="noBtn" type="button">Back</button>
+    </div>
+  </form>
+  <p class="tiny" style="margin-top:14px">Don't know your PIN? Ask the organizer.</p>
+</section>
+
+<!-- REVEAL -->
+<style>
+.gift{display:block;margin:6px auto 10px;width:min(260px,66vw);background:none;padding:0;min-height:0;border-radius:0;box-shadow:none}
+.gift svg{width:100%;height:auto;display:block;overflow:visible}
+.gift .lid{transition:transform .8s cubic-bezier(.3,1.6,.5,1);transform-box:fill-box;transform-origin:50% 100%}
+.gift.open .lid{transform:translate(70px,-6px) rotate(28deg)}
+.gift.shake{animation:shake .45s ease-in-out 2}
+.gift .glow{opacity:0;transition:opacity .6s .3s}
+.gift.open .glow{opacity:1}
+@keyframes shake{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.hint{color:var(--muted);font-size:15px;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.result{font-family:"Mountains of Christmas",Fredoka,serif;font-size:clamp(48px,13vw,80px);line-height:1;color:var(--red);margin:6px 0 10px;overflow-wrap:anywhere;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.tiny{font-size:14px;color:var(--muted);margin:6px 0}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+#confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:drop 2.8s cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes drop{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<section class="card center hide" id="reveal">
+  <h2 id="hiName" style="color:var(--pine)"></h2>
+  <button class="gift" id="gift" type="button" aria-label="Open the gift">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <circle class="glow" cx="100" cy="92" r="70" fill="#f5c451" opacity=".0"/>
+      <rect x="24" y="92" width="152" height="100" rx="12" fill="#d62839"/>
+      <rect x="88" y="92" width="24" height="100" fill="#f5c451"/>
+      <rect x="24" y="92" width="152" height="12" fill="#0002"/>
+      <g fill="#fff" opacity=".9"><circle cx="50" cy="130" r="4"/><circle cx="150" cy="160" r="4"/><circle cx="60" cy="172" r="3"/><circle cx="140" cy="118" r="3"/></g>
+      <g class="lid">
+        <rect x="14" y="66" width="172" height="32" rx="9" fill="#e8384a"/>
+        <rect x="88" y="66" width="24" height="32" fill="#f5c451"/>
+        <path d="M100 66c-15-32-56-36-51-13 4 19 36 15 51 13zM100 66c15-32 56-36 51-13-4 19-36 15-51 13z" fill="#f5c451" stroke="#c9962a" stroke-width="3"/>
+        <circle cx="100" cy="64" r="10" fill="#e0a92e"/>
+      </g>
+    </svg>
+  </button>
+  <p class="hint" id="tapHint">Tap the gift to open it 👆</p>
+  <div id="resultBox" class="hide">
+    <p class="sub" style="margin:0">You're the Secret Santa for</p>
+    <div class="result" id="resultName"></div>
+    <p class="tiny">Don't tell anyone! 🤫</p>
+    <button class="btn-red" id="backBtn" type="button" style="margin-top:10px">Done · pass to the next person 👉</button>
+  </div>
+</section>
+</main>
+<div id="confetti" aria-hidden="true"></div>
+
+<!-- ===== ADMIN ===== -->
+<style>
+.overlay{position:fixed;inset:0;z-index:40;background:#021710cc;backdrop-filter:blur(6px);display:flex;align-items:flex-start;justify-content:center;padding:70px 14px 30px;overflow-y:auto}
+.panel{width:100%;max-width:620px}
+.panel .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.x{min-height:44px;width:44px;padding:0;border-radius:50%;background:#eef3f0;color:var(--ink);font-size:22px}
+.list{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.list li{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 8px 8px 12px;display:grid;gap:6px}
+.list li.fixed{border-color:#9fd3b5}
+.list .l1,.list .l2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.list input[type=checkbox]{width:22px;height:22px;accent-color:var(--red);flex:none}
+.list .fam{color:#fff;font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px}
+.list .fixl{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);margin-left:auto}
+.list .fixl select,.tools select{min-height:38px;border:2px solid var(--line);border-radius:10px;padding:4px 8px;font:inherit;font-size:15px;background:#fff;color:var(--ink);max-width:190px}
+.tools{position:sticky;bottom:0;z-index:2;margin-top:12px;background:var(--pine);color:#fff;border-radius:16px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 8px 20px #0004}
+.tools b{margin-right:auto}
+.tools button{min-height:38px;padding:6px 12px;font-size:14px;border-radius:10px}
+.tools .lite{background:#ffffff22;color:#fff}
+.list li .n{flex:1;overflow-wrap:anywhere;font-weight:500}
+.list li .pinb{font-weight:700;font-size:15px;background:var(--pine);color:var(--gold);border-radius:10px;padding:4px 10px;letter-spacing:.08em;white-space:nowrap}
+.list li .num{color:var(--muted);font-size:14px;width:22px}
+.list li button.rm{min-height:38px;padding:6px 12px;border-radius:12px;background:#fff0f1;color:var(--red);font-size:14px}
+.list li button.rm:hover{background:var(--red);color:#fff}
+.bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px}
+.count{font-weight:600;color:var(--muted)}
+.warn{background:#fff6dc;border-radius:14px;padding:12px 14px;font-size:15px;margin-top:14px;color:#5a4300}
+.warn.red{background:#ffe9eb;color:#8a1222}
+.linkbox{width:100%;margin-top:10px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;font:14px/1.4 ui-monospace,Menlo,monospace;background:#f7faf8;color:var(--ink);overflow-wrap:anywhere;word-break:break-all;user-select:all}
+.divider{height:1px;background:var(--line);margin:22px 0 4px}
+.lab{font-weight:600;margin:14px 0 0}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.prow .g{font-weight:600;overflow-wrap:anywhere}
+.prow .arr{color:var(--red);font-size:18px}
+.prow select{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:6px 10px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.prow.flash{animation:flash 1s}
+@keyframes flash{from{background:#fff6dc}}
+</style>
+<div class="overlay hide" id="adminOverlay" role="dialog" aria-modal="true" aria-label="Admin">
+  <!-- login -->
+  <section class="card panel" id="login">
+    <div class="top"><h2>🔒 Admin</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <p class="sub">Enter the password to manage names.</p>
+    <form id="loginForm" class="row" autocomplete="off">
+      <input class="field" id="pwIn" type="password" placeholder="Password" aria-label="Password">
+      <button class="btn-red" type="submit">Unlock</button>
+    </form>
+    <p class="msg" id="loginMsg"></p>
+  </section>
+
+  <!-- manage -->
+  <section class="card panel hide" id="manage">
+    <div class="top"><h2>Registered names</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <div class="warn red hide" id="noPw">⚠️ No password set yet. Open the HTML file and put a password in <b>ADMIN_PASSWORD</b>.</div>
+    <p class="sub" style="margin-top:10px">Type a name and press Enter, or paste several at once separated by commas.</p>
+    <form id="addForm" class="row" autocomplete="off">
+      <input class="field" id="nameIn" placeholder="Add a name…" aria-label="Name">
+      <button class="btn-red" type="submit">+ Add</button>
+    </form>
+    <p class="msg" id="addMsg"></p>
+    <p class="tiny hide" id="pinNote">🔑 Give each person their PIN privately. They need it to open their gift. PINs stay the same when you reshuffle or edit pairs.</p>
+    <p class="tiny">☑️ Tick names and use <b>Family</b> so family members never get each other. Use <b>Gives to</b> on a name to fix who they give a gift to (it stays fixed when you reshuffle).</p>
+    <ul class="list" id="list"></ul>
+    <div class="tools hide" id="famTools">
+      <b id="selCount"></b>
+      <select id="famPick" aria-label="Family"></select>
+      <button class="btn-gold" id="famSet" type="button">👪 Set family</button>
+      <button class="lite" id="famNone" type="button">No family</button>
+      <button class="lite" id="famClear" type="button">Cancel</button>
+    </div>
+    <div class="bar">
+      <span class="count" id="count"></span>
+      <button class="btn-ghost" id="clearBtn" type="button" style="min-height:40px;padding:6px 14px;font-size:14px">Remove all</button>
+    </div>
+    <div class="warn hide" id="ruleWarn">👪 The current draw breaks your rules (same family, a fixed pick, or two people who get each other). Tap <b>Reshuffle pairs</b> to fix it (fixed picks stay, everyone else is reshuffled).</div>
+    <div class="warn hide" id="changed">✏️ The names changed. Tap the button below to make a <b>new link</b>. The old link will stop matching.</div>
+    <button class="btn-gold" id="makeBtn" type="button" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">🎁 Make pairs and get the link</button>
+    <p class="tiny" style="text-align:center">Everyone gives one gift and gets one gift from someone else. If A gets C, C gets someone other than A. Families are kept apart.</p>
+
+    <div id="pairsWrap" class="hide">
+      <div class="divider"></div>
+      <div class="top"><p class="lab" style="margin:10px 0 0">Results (who gives to whom)</p>
+        <button class="btn-ghost" id="togglePairs" type="button" style="min-height:40px;padding:6px 14px;font-size:14px">👀 Show</button></div>
+      <p class="tiny">Don't open this if you're playing too 😉. To change someone's result, pick a new name from their dropdown. The person who was giving to that name takes over their old pick, so everyone still gives one gift and gets one.</p>
+      <div id="pairs" class="hide"></div>
+      <p class="msg" id="pairMsg"></p>
+    </div>
+
+    <div id="out" class="hide">
+      <div class="divider"></div>
+      <p class="lab">Link to share</p>
+      <div class="linkbox" id="linkOut"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn-red" id="copyLink" type="button">Copy link</button>
+        <button class="btn-ghost" id="copyCode" type="button">Copy game code</button>
+      </div>
+      <p class="msg ok" id="copyMsg"></p>
+      <p class="tiny">Tip: paste the game code into <b>GAME_CODE</b> in the HTML file, and you can share the plain site link without the #... part.</p>
+    </div>
+    <div class="divider"></div>
+    <button class="btn-ghost" id="logoutBtn" type="button" style="width:100%">🔒 Lock</button>
+  </section>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='santa-xmas';
+const B32='abcdefghijklmnopqrstuvwxyz234567';
+const st={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
+const norm=s=>s.trim().replace(/\s+/g,' ').toLowerCase();
+
+/* ---------- decorations ---------- */
+$('snow').innerHTML=Array.from({length:55},()=>{const s=2+Math.random()*5;return `<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;opacity:${.35+Math.random()*.5};animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*16}s"></i>`}).join('');
+(()=>{const cols=['#ff4d5e','#f5c451','#4be08a','#5cc8ff','#ff9f43'];let h='<path d="M0 10 Q 62 44 125 14 T 250 14 T 375 14 T 500 14 T 625 14 T 750 14 T 875 14 T 1000 10" stroke="#1a3d2f" stroke-width="3" fill="none"/>';
+for(let i=0;i<24;i++){const x=20+i*41.5;const y=14+Math.abs(Math.sin((x/125)*Math.PI))*16;const c=cols[i%5];
+h+=`<g class="bulb" style="animation-delay:${(i%5)*.3}s"><rect x="${x-3}" y="${y}" width="6" height="6" fill="#2b4a3c"/><ellipse cx="${x}" cy="${y+15}" rx="6.5" ry="10" fill="${c}"/><ellipse cx="${x}" cy="${y+15}" rx="14" ry="16" fill="${c}" opacity=".18"/></g>`}
+$('lights').innerHTML=h})();
+function confetti(){const c=$('confetti'),cols=['#d62839','#f5c451','#2f8f5b','#fff','#5cc8ff'];
+c.innerHTML=Array.from({length:90},()=>`<i style="left:${Math.random()*100}%;background:${cols[Math.random()*5|0]};animation-delay:${Math.random()*.6}s;animation-duration:${2.2+Math.random()*1.6}s"></i>`).join('');
+setTimeout(()=>c.innerHTML='',4200)}
+
+/* ---------- game code: {names, to[]} -> xor -> base32 ---------- */
+function encode(g){
+  const txt=g.names.join('\n')+'\u001f'+g.to.join(',')+'\u001f'+g.pins.join(',');
+  const b=new TextEncoder().encode(txt),k=new TextEncoder().encode(KEY);let bits='',out='';
+  b.forEach((x,i)=>bits+=(x^k[i%k.length]).toString(2).padStart(8,'0'));
+  while(bits.length%5)bits+='0';
+  for(let i=0;i<bits.length;i+=5)out+=B32[parseInt(bits.slice(i,i+5),2)];
+  return 'ss-'+out;
+}
+function decode(code){
+  code=(code||'').trim().replace(/^.*#/,'').toLowerCase();
+  if(!code.startsWith('ss-'))return null;
+  let bits='';for(const c of code.slice(3)){const v=B32.indexOf(c);if(v<0)return null;bits+=v.toString(2).padStart(5,'0')}
+  const k=new TextEncoder().encode(KEY),bytes=[];
+  for(let i=0;i+8<=bits.length;i+=8)bytes.push(parseInt(bits.slice(i,i+8),2)^k[bytes.length%k.length]);
+  try{
+    const [a,b,c]=new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(bytes)).split('\u001f');
+    const names=a.split('\n').filter(Boolean),to=(b||'').split(',').map(Number),pins=(c||'').split(',');
+    if(names.length<2||to.length!==names.length||to.some((t,i)=>!(t>=0&&t<names.length)||t===i))return null;
+    if(pins.length!==names.length||pins.some(x=>!/^\d\d$/.test(x)))return null;
+    return {names,to,pins};
+  }catch(e){return null}
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const r=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[r]]=[a[r],a[i]]}return a}
+// 2-digit PINs: keep the PIN a person already has, give new names an unused one
+function makePins(names){
+  const old={};if(game)game.names.forEach((n,i)=>old[norm(n)]=game.pins[i]);
+  const used=new Set(),pins=names.map(n=>{const p=old[norm(n)];if(p&&!used.has(p)){used.add(p);return p}return null});
+  const free=shuffle(Array.from({length:100},(_,i)=>String(i).padStart(2,'0')).filter(p=>!used.has(p)));
+  return pins.map(p=>p||free.pop()||String(crypto.getRandomValues(new Uint8Array(1))[0]%100).padStart(2,'0'));
+}
+
+
+/* ---------- current game ---------- */
+let game=null,gameCode='',chosen=-1;
+function currentCode(){
+  const h=location.hash.replace(/^#/,'');
+  if(decode(h))return h.toLowerCase();
+  if(decode(GAME_CODE))return GAME_CODE.trim().toLowerCase();
+  const saved=st.get('ss-game');
+  if(saved&&decode(saved))return saved;
+  return '';
+}
+function setGame(g){
+  gameCode=encode(g);game=g;
+  st.set('ss-game',gameCode);
+  // previews (about:srcdoc) refuse URL changes, so this is best-effort only
+  try{history.replaceState(null,'','#'+gameCode)}catch(e){try{location.hash=gameCode}catch(_){}}
+  renderPick();
+}
+
+/* ---------- player ---------- */
+function show(id){['pick','nogame','confirm','reveal'].forEach(p=>$(p).classList.toggle('hide',p!==id))}
+function loadGame(){
+  const code=currentCode();
+  if(!code){game=null;gameCode='';show('nogame');return}
+  game=decode(code);gameCode=code;renderPick();
+}
+function renderPick(){
+  if(!game){show('nogame');return}
+  const g=$('grid');g.innerHTML='';
+  game.names.map((n,i)=>({n,i})).sort((a,b)=>a.n.localeCompare(b.n)).forEach(({n,i})=>{
+    const b=document.createElement('button');b.type='button';b.className='name-btn';b.textContent=n;
+    b.onclick=()=>choose(i);g.append(b)});
+  $('pickMsg').textContent='';$('pickMsg').className='msg';$('typeIn').value='';
+  show('pick');
+}
+function choose(i){
+  chosen=i;$('confirmName').textContent=game.names[i];$('pinIn').value='';$('pinMsg').textContent='';
+  show('confirm');setTimeout(()=>$('pinIn').focus(),60);
+}
+let wrong=0,waitUntil=0;
+$('typeForm').addEventListener('submit',e=>{
+  e.preventDefault();const raw=$('typeIn').value,v=norm(raw);if(!v)return;
+  const i=game.names.findIndex(n=>norm(n)===v);
+  if(i<0){$('pickMsg').className='msg';$('pickMsg').textContent='"'+raw.trim()+'" isn\'t on the list. Check the spelling, or tap your name below.';return}
+  choose(i);
+});
+$('noBtn').onclick=()=>show('pick');
+$('pinIn').addEventListener('input',()=>{$('pinIn').value=$('pinIn').value.replace(/\D/g,'').slice(0,2)});
+$('pinForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const now=Date.now(),msg=$('pinMsg');msg.className='msg';
+  if(now<waitUntil){msg.textContent='Too many wrong tries. Wait '+Math.ceil((waitUntil-now)/1000)+' seconds.';return}
+  const v=$('pinIn').value;
+  if(v.length!==2){msg.textContent='The PIN has 2 digits.';return}
+  if(v!==game.pins[chosen]){
+    wrong++;$('pinIn').value='';$('pinIn').classList.remove('bad');void $('pinIn').offsetWidth;$('pinIn').classList.add('bad');
+    if(wrong>=3){wrong=0;waitUntil=now+30000;msg.textContent='Wrong PIN 3 times. Wait 30 seconds and try again.'}
+    else msg.textContent='Wrong PIN. Try again.';
+    $('pinIn').focus();return;
+  }
+  wrong=0;openGift();
+});
+function openGift(){
+  $('hiName').textContent='Hi '+game.names[chosen]+'! 🎄';
+  $('gift').classList.remove('open','shake');$('resultBox').classList.add('hide');$('tapHint').classList.remove('hide');
+  show('reveal');window.scrollTo({top:0,behavior:'smooth'});
+}
+$('gift').onclick=()=>{
+  const g=$('gift');if(g.classList.contains('open')||g.classList.contains('shake'))return;
+  g.classList.add('shake');
+  setTimeout(()=>{
+    g.classList.remove('shake');g.classList.add('open');$('tapHint').classList.add('hide');
+    const t=game.to[chosen];
+    $('resultName').textContent=game.names[t]+' 🎁';
+    $('resultBox').classList.remove('hide');confetti();
+  },950);
+};
+$('backBtn').onclick=()=>{renderPick();window.scrollTo({top:0,behavior:'smooth'})};
+
+/* ---------- pairing with families + fixed pairs ---------- */
+// meta.fam: {normName: "Family 1"}, meta.fix: {normName: partnerName}
+function makeGame(list,meta){
+  const names=list.slice().sort((a,b)=>a.localeCompare(b)),n=names.length;
+  if(n<3)return {error:'You need at least 3 names, so nobody gives to and gets from the same person.'};
+  const fam=names.map(x=>meta.fam[norm(x)]||'');
+  const idx=x=>names.findIndex(y=>norm(y)===norm(x));
+  const fixed=names.map(x=>{const p=meta.fix[norm(x)];const j=p?idx(p):-1;return j});
+  const ok=(i,j)=>i!==j&&(!fam[i]||fam[i]!==fam[j]);
+  for(let attempt=0;attempt<300;attempt++){
+    const to=Array(n).fill(-1),taken=new Set();
+    let good=true;
+    names.forEach((_,i)=>{const j=fixed[i];if(j>=0&&good){if(!ok(i,j)||taken.has(j))good=false;else{to[i]=j;taken.add(j)}}});
+    if(!good)break;
+    let steps=0;
+    const opts=i=>names.map((_,j)=>j).filter(j=>!taken.has(j)&&ok(i,j)&&to[j]!==i);
+    const fill=()=>{
+      const left=to.map((t,i)=>t<0?i:-1).filter(i=>i>=0);
+      if(!left.length)return true;
+      if(++steps>30000)return false;
+      let best=-1,bo=null;
+      for(const i of left){const o=opts(i);if(!bo||o.length<bo.length){best=i;bo=o}}
+      for(const j of shuffle(bo)){
+        to[best]=j;taken.add(j);
+        if(fill())return true;
+        to[best]=-1;taken.delete(j);
+      }
+      return false;
+    };
+    if(fill())return {names,to,pins:makePins(names)};
+  }
+  return {error:'Couldn\'t make a draw that keeps families apart. One family is probably too big (more than half of everyone), or the fixed picks leave no room. Make that family smaller, add more names, or clear some fixed picks.'};
+}
+
+/* ---------- admin ---------- */
+let names=[];
+try{names=JSON.parse(st.get('ss-admin-names')||'null')||[]}catch(e){names=[]}
+let meta={fam:{},fix:{}};
+try{meta=Object.assign({fam:{},fix:{}},JSON.parse(st.get('ss-admin-meta')||'{}'))}catch(e){}
+let dirty=false;
+const picked=new Set();
+function saveNames(){st.set('ss-admin-names',JSON.stringify(names));st.set('ss-admin-meta',JSON.stringify(meta))}
+function openAdmin(){
+  $('adminOverlay').classList.remove('hide');
+  if(ss.get('ss-admin')==='1')showManage();
+  else{$('login').classList.remove('hide');$('manage').classList.add('hide');$('pwIn').value='';$('loginMsg').textContent='';setTimeout(()=>$('pwIn').focus(),50)}
+}
+function closeAdmin(){$('adminOverlay').classList.add('hide');$('pairs').classList.add('hide');$('togglePairs').textContent='👀 Show'}
+function sameNames(a,b){return a.length===b.length&&a.every(x=>b.some(y=>norm(x)===norm(y)))}
+function showManage(){
+  if(game&&(!names.length||(!dirty&&!sameNames(names,game.names)))){names=game.names.slice();saveNames()}
+  dirty=game?!sameNames(names,game.names):false;
+  $('login').classList.add('hide');$('manage').classList.remove('hide');
+  $('noPw').classList.toggle('hide',ADMIN_PASSWORD!=='');
+  renderList();renderAdminGame();
+}
+$('lockBtn').onclick=openAdmin;
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeAdmin);
+$('adminOverlay').addEventListener('click',e=>{if(e.target.id==='adminOverlay')closeAdmin()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAdmin()});
+$('loginForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(ADMIN_PASSWORD===''||$('pwIn').value===ADMIN_PASSWORD){ss.set('ss-admin','1');showManage()}
+  else{$('loginMsg').textContent='Wrong password. Try again.';$('pwIn').select()}
+});
+$('logoutBtn').onclick=()=>{ss.del('ss-admin');closeAdmin()};
+
+const FAM_COLORS=['#d62839','#1f7a4f','#2f6fd1','#b8860b','#8e44ad','#e67e22','#16a085','#c0392b','#34495e','#d35400'];
+function families(){return [...new Set(names.map(x=>meta.fam[norm(x)]).filter(Boolean))].sort((a,b)=>(parseInt(a.replace(/\D/g,''))||0)-(parseInt(b.replace(/\D/g,''))||0)||a.localeCompare(b))}
+function famColor(f){const m=f.match(/\d+/);return FAM_COLORS[((m?+m[0]:f.length)-1+FAM_COLORS.length)%FAM_COLORS.length]}
+const sameFam=(a,b)=>{const f=meta.fam[norm(a)];return !!f&&meta.fam[norm(b)]===f};
+function setFix(a,b){
+  const ka=norm(a);
+  delete meta.fix[ka];
+  if(!b)return;
+  const kb=norm(b);
+  for(const k in meta.fix)if(norm(meta.fix[k])===kb)delete meta.fix[k];   // only one person can be fixed to give to b
+  if(meta.fix[kb]&&norm(meta.fix[kb])===ka)delete meta.fix[kb];           // no swaps: b can't also be fixed to a
+  meta.fix[ka]=b;
+}
+function cleanMeta(){
+  const has=new Set(names.map(norm));
+  for(const k in meta.fam)if(!has.has(k))delete meta.fam[k];
+  for(const k in meta.fix)if(!has.has(k)||!has.has(norm(meta.fix[k])))delete meta.fix[k];
+  for(const k in meta.fix){const f=meta.fam[k];if(f&&meta.fam[norm(meta.fix[k])]===f)delete meta.fix[k]}
+  // old two-way pairs: keep one direction only
+  for(const k in meta.fix){const back=meta.fix[norm(meta.fix[k])];if(back&&norm(back)===k)delete meta.fix[norm(meta.fix[k])]}
+  const seen=new Set();
+  for(const k in meta.fix){const t=norm(meta.fix[k]);if(seen.has(t))delete meta.fix[k];else seen.add(t)}
+  for(const k of [...picked])if(!has.has(k))picked.delete(k);
+}
+
+function renderList(){
+  cleanMeta();
+  const ul=$('list');ul.innerHTML='';
+  names.forEach((n,i)=>{
+    const k=norm(n),li=document.createElement('li');
+    const top=document.createElement('div');top.className='l1';
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=picked.has(k);cb.setAttribute('aria-label','Select '+n);
+    cb.onchange=()=>{cb.checked?picked.add(k):picked.delete(k);renderTools()};
+    const t=document.createElement('span');t.className='n';t.textContent=n;
+    top.append(cb,t);
+    const gi=game&&!dirty?game.names.findIndex(x=>norm(x)===k):-1;
+    if(gi>=0){const pb=document.createElement('span');pb.className='pinb';pb.textContent='PIN '+game.pins[gi];top.append(pb)}
+    const b=document.createElement('button');b.type='button';b.className='rm';b.textContent='Remove';b.setAttribute('aria-label','Remove '+n);
+    b.onclick=()=>{names.splice(i,1);changed()};
+    top.append(b);
+    const bot=document.createElement('div');bot.className='l2';
+    const f=meta.fam[k];
+    if(f){const c=document.createElement('span');c.className='fam';c.style.background=famColor(f);c.textContent='👪 '+f;bot.append(c)}
+    const lab=document.createElement('label');lab.className='fixl';lab.textContent='Gives to:';
+    const sel=document.createElement('select');sel.setAttribute('aria-label','Fixed pick for '+n);
+    const o0=document.createElement('option');o0.value='';o0.textContent='🎲 Random';sel.append(o0);
+    names.forEach(m=>{if(norm(m)===k||sameFam(n,m)||(meta.fix[norm(m)]&&norm(meta.fix[norm(m)])===k))return;const o=document.createElement('option');o.value=m;
+      o.textContent='🔗 '+m;
+      if(meta.fix[k]&&norm(meta.fix[k])===norm(m))o.selected=true;sel.append(o)});
+    sel.onchange=()=>{setFix(n,sel.value);saveNames();renderList();renderAdminGame()};
+    lab.append(sel);bot.append(lab);
+    if(meta.fix[k])li.classList.add('fixed');
+    li.append(top,bot);ul.append(li);
+  });
+  const n=names.length,nf=families().length;
+  $('count').textContent=n+' names'+(nf?' · '+nf+' famil'+(nf>1?'ies':'y'):'')+(n>0&&n<3?' · add at least 3 names':'');
+  $('changed').classList.toggle('hide',!dirty);
+  $('pinNote').classList.toggle('hide',!(game&&!dirty));
+  $('makeBtn').textContent=game?'🎁 Reshuffle pairs':'🎁 Make pairs and get the link';
+  renderTools();renderRuleWarn();
+}
+function renderTools(){
+  const k=[...picked];$('famTools').classList.toggle('hide',!k.length);
+  if(!k.length)return;
+  $('selCount').textContent=k.length+' selected';
+  const s=$('famPick'),fams=families();s.innerHTML='';
+  let nextN=1;while(fams.includes('Family '+nextN))nextN++;
+  const o=document.createElement('option');o.value='Family '+nextN;o.textContent='New: Family '+nextN;s.append(o);
+  fams.forEach(f=>{const x=document.createElement('option');x.value=f;x.textContent=f;s.append(x)});
+}
+$('famSet').onclick=()=>{const f=$('famPick').value;picked.forEach(k=>meta.fam[k]=f);picked.clear();saveNames();renderList();
+  $('addMsg').className='msg ok';$('addMsg').textContent='Saved ✓ Tap "Reshuffle pairs" to apply the families.'};
+$('famNone').onclick=()=>{picked.forEach(k=>delete meta.fam[k]);picked.clear();saveNames();renderList()};
+$('famClear').onclick=()=>{picked.clear();renderList()};
+
+// does the current game break the family / fixed-pair rules?
+function ruleProblems(){
+  if(!game||dirty)return 0;let bad=0;
+  game.names.forEach((x,i)=>{
+    const k=norm(x),y=game.names[game.to[i]],f=meta.fam[k];
+    const fx=meta.fix[k];
+    if(fx&&norm(fx)!==norm(y))bad++;
+    if(f&&meta.fam[norm(y)]===f)bad++;
+    if(game.names.length>2&&game.to[game.to[i]]===i)bad++;
+  });
+  return bad;
+}
+function renderRuleWarn(){$('ruleWarn').classList.toggle('hide',!ruleProblems())}
+
+function changed(){dirty=!game||!sameNames(names,game.names);saveNames();renderList();renderAdminGame()}
+$('addForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const parts=$('nameIn').value.split(/[,\n]/).map(s=>s.trim().replace(/\s+/g,' ')).filter(Boolean);
+  if(!parts.length)return;
+  const dup=[];let added=0;
+  parts.forEach(p=>{if(names.some(n=>norm(n)===norm(p)))dup.push(p);else{names.push(p.slice(0,40));added++}});
+  $('addMsg').className='msg';$('addMsg').textContent=dup.length?'Already on the list, not added: '+dup.join(', '):'';
+  $('nameIn').value='';if(added)changed();$('nameIn').focus();
+});
+$('clearBtn').onclick=()=>{if(!names.length)return;names=[];meta={fam:{},fix:{}};picked.clear();changed()};
+$('makeBtn').onclick=()=>{
+  if(names.length<3){$('addMsg').className='msg';$('addMsg').textContent='You need at least 3 names.';return}
+  const g=makeGame(names,meta);
+  if(g.error){$('addMsg').className='msg';$('addMsg').textContent=g.error;$('addMsg').scrollIntoView({block:'center',behavior:'smooth'});return}
+  setGame(g);dirty=false;renderList();renderAdminGame();
+  $('addMsg').textContent='';
+  $('copyMsg').textContent='New draw is ready ✓ Share this link.';
+};
+
+// link + pairs editor (only when the game matches the name list)
+function renderAdminGame(){
+  const ok=game&&!dirty;
+  $('out').classList.toggle('hide',!ok);$('pairsWrap').classList.toggle('hide',!ok);
+  renderRuleWarn();
+  if(!ok)return;
+  const hosted=/^(https?|file):$/.test(location.protocol);
+  $('linkOut').textContent=hosted?location.href.split('#')[0]+'#'+gameCode:'Upload this file to a website (e.g. Netlify Drop) to get a shareable link.';
+  $('copyLink').classList.toggle('hide',!hosted);
+  renderPairs();
+}
+function renderPairs(flash){
+  const box=$('pairs');box.innerHTML='';
+  game.names.forEach((n,i)=>{
+    const row=document.createElement('div');row.className='prow'+(flash&&flash.includes(i)?' flash':'');
+    const g=document.createElement('span');g.className='g';g.textContent=n;
+    const a=document.createElement('span');a.className='arr';a.textContent='🎁 →';
+    const sel=document.createElement('select');sel.setAttribute('aria-label','Who '+n+' gives a gift to');
+    const f=meta.fam[norm(n)];
+    game.names.forEach((m,j)=>{if(j===i||(j!==game.to[i]&&sameFam(n,m)))return;const o=document.createElement('option');o.value=j;
+      o.textContent=m;if(game.to[i]===j)o.selected=true;sel.append(o)});
+    sel.onchange=()=>changePair(i,+sel.value);
+    row.append(g,a,sel);box.append(row);
+  });
+}
+// set giver i -> new target d. Whoever was giving to d now gives to i's old pick,
+// so everyone still gives one gift and gets one gift.
+function changePair(i,d){
+  const to=game.to.slice(),n=to.length,old=to[i];
+  if(old===d)return;
+  const x=to.indexOf(d);
+  to[i]=d;to[x]=old;
+  const touched=[i,x];
+  const bad=m=>{$('pairMsg').className='msg';$('pairMsg').textContent=m;renderPairs()};
+  if(to.some((t,k)=>t===k))return bad('That change isn\'t possible: '+game.names[x]+' would get their own name. Try a different name.');
+  const swap=touched.find(k=>to[to[k]]===k);
+  if(swap!==undefined)return bad('That change would make '+game.names[swap]+' and '+game.names[to[swap]]+' get each other. Try a different name.');
+  const clash=touched.find(k=>sameFam(game.names[k],game.names[to[k]]));
+  if(clash!==undefined)return bad('That change would give '+game.names[clash]+' someone from their own family. Try a different name.');
+  // a manual change replaces any fixed pick that no longer holds
+  touched.forEach(k=>{const fx=meta.fix[norm(game.names[k])];if(fx&&norm(game.names[to[k]])!==norm(fx))setFix(game.names[k],'')});
+  saveNames();
+  setGame({names:game.names,to,pins:game.pins});
+  $('pairMsg').className='msg ok';
+  $('pairMsg').textContent='Updated ✓ '+game.names[i]+' and '+game.names[x]+' swapped who they give to. Share the new link again.';
+  renderList();renderAdminGame();renderPairs(touched);
+  $('copyMsg').textContent='';
+}
+$('togglePairs').onclick=()=>{const p=$('pairs'),h=p.classList.toggle('hide');$('togglePairs').textContent=h?'👀 Show':'🙈 Hide'};
+
+async function copy(text,okMsg){
+  try{await navigator.clipboard.writeText(text);$('copyMsg').textContent=okMsg}
+  catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.append(ta);ta.select();
+    let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();
+    $('copyMsg').textContent=ok?okMsg:'Couldn\'t copy automatically. Select the link and copy it.'}
+}
+$('copyLink').onclick=()=>copy($('linkOut').textContent,'Link copied ✓ Now paste it into your group chat.');
+$('copyCode').onclick=()=>copy(gameCode,'Game code copied ✓');
+
+window.addEventListener('hashchange',()=>{const h=location.hash.replace(/^#/,'').toLowerCase();if(h!==gameCode)loadGame()});
+loadGame();
+}
+</script>
+</body>
+</html>
