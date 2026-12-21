@@ -11,8 +11,10 @@
   // Put your admin password here, inside the quotes. Example: "santa123"
   const ADMIN_PASSWORD = "TAC";
 
-  // (Optional) Paste the "Game code" from the admin panel here so the game
-  // loads even when the site is opened without the #... part of the link.
+  // LOCK THE DRAW: when the draw is final, paste the "Game code" from the
+  // admin panel here and upload the file again. After that EVERY link, old or
+  // new, on every phone shows this same draw, and nobody can reshuffle it.
+  // Leave it empty only while you are still setting up names and families.
   const GAME_CODE = "";
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -200,6 +202,7 @@ main{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:0 16px 60
     <p class="sub" style="margin:0">You're the Secret Santa for</p>
     <div class="result" id="resultName"></div>
     <p class="tiny">Don't tell anyone! 🤫</p>
+    <p class="tiny" id="drawTag"></p>
     <button class="btn-red" id="backBtn" type="button" style="margin-top:10px">Done · pass to the next person 👉</button>
   </div>
 </section>
@@ -233,6 +236,8 @@ main{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:0 16px 60
 .count{font-weight:600;color:var(--muted)}
 .warn{background:#fff6dc;border-radius:14px;padding:12px 14px;font-size:15px;margin-top:14px;color:#5a4300}
 .warn.red{background:#ffe9eb;color:#8a1222}
+.warn.ok-box{background:#e3f4ea;color:#0f4a32}
+#manage.locked #addForm,#manage.locked .rm,#manage.locked .fixl,#manage.locked #famTools,#manage.locked #clearBtn,#manage.locked #makeBtn,#manage.locked #makeBtn+.tiny,#manage.locked #ruleWarn,#manage.locked #changed,#manage.locked #reConfirm,#manage.locked #copyCode,#manage.locked #finalSteps,#manage.locked .list input[type=checkbox],#manage.locked #editHelp{display:none!important}
 .linkbox{width:100%;margin-top:10px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;font:14px/1.4 ui-monospace,Menlo,monospace;background:#f7faf8;color:var(--ink);overflow-wrap:anywhere;word-break:break-all;user-select:all}
 .divider{height:1px;background:var(--line);margin:22px 0 4px}
 .lab{font-weight:600;margin:14px 0 0}
@@ -258,6 +263,7 @@ main{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:0 16px 60
   <!-- manage -->
   <section class="card panel hide" id="manage">
     <div class="top"><h2>Registered names</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <div class="warn ok-box hide" id="lockedBox">🔐 <b>The draw is locked</b> (draw <b class="did"></b>). It's saved in the file, so everyone sees the same result from any link, on any device. Names, families and results can't be changed here.<br><span class="tiny">To start over, empty <b>GAME_CODE</b> in the HTML file and upload it again.</span></div>
     <div class="warn red hide" id="noPw">⚠️ No password set yet. Open the HTML file and put a password in <b>ADMIN_PASSWORD</b>.</div>
     <p class="sub" style="margin-top:10px">Type a name and press Enter, or paste several at once separated by commas.</p>
     <form id="addForm" class="row" autocomplete="off">
@@ -281,6 +287,8 @@ main{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:0 16px 60
     </div>
     <div class="warn hide" id="ruleWarn">👪 The current draw breaks your rules (same family, a fixed pick, or two people who get each other). Tap <b>Reshuffle pairs</b> to fix it (fixed picks stay, everyone else is reshuffled).</div>
     <div class="warn hide" id="changed">✏️ The names changed. Tap the button below to make a <b>new link</b>. The old link will stop matching.</div>
+    <div class="warn red hide" id="reConfirm">⚠️ <b>A draw already exists.</b> Reshuffling gives <b>everyone a new result</b>, and anyone who already checked will see something different next time. Only do this if nobody has checked yet.
+      <div class="row" style="margin-top:10px"><button class="btn-red" id="reYes" type="button">Yes, reshuffle everyone</button><button class="btn-ghost" id="reNo" type="button">Cancel</button></div></div>
     <button class="btn-gold" id="makeBtn" type="button" style="width:100%;margin-top:18px;min-height:56px;font-size:18px">🎁 Make pairs and get the link</button>
     <p class="tiny" style="text-align:center">Everyone gives one gift and gets one gift from someone else. If A gets C, C gets someone other than A. Families are kept apart.</p>
 
@@ -288,7 +296,7 @@ main{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:0 16px 60
       <div class="divider"></div>
       <div class="top"><p class="lab" style="margin:10px 0 0">Results (who gives to whom)</p>
         <button class="btn-ghost" id="togglePairs" type="button" style="min-height:40px;padding:6px 14px;font-size:14px">👀 Show</button></div>
-      <p class="tiny">Don't open this if you're playing too 😉. To change someone's result, pick a new name from their dropdown. The person who was giving to that name takes over their old pick, so everyone still gives one gift and gets one.</p>
+      <p class="tiny" id="editHelp">Don't open this if you're playing too 😉. To change someone's result, pick a new name from their dropdown. The person who was giving to that name takes over their old pick, so everyone still gives one gift and gets one.</p>
       <div id="pairs" class="hide"></div>
       <p class="msg" id="pairMsg"></p>
     </div>
@@ -302,7 +310,13 @@ main{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:0 16px 60
         <button class="btn-ghost" id="copyCode" type="button">Copy game code</button>
       </div>
       <p class="msg ok" id="copyMsg"></p>
-      <p class="tiny">Tip: paste the game code into <b>GAME_CODE</b> in the HTML file, and you can share the plain site link without the #... part.</p>
+      <div class="warn" id="finalSteps"><b>🔐 Lock this draw before anyone checks</b> (draw <b class="did"></b>):
+        <ol style="margin:6px 0 0;padding-left:20px">
+          <li>Tap <b>Copy game code</b>.</li>
+          <li>Open <b>index.html</b> and paste it between the quotes of <b>GAME_CODE = ""</b>.</li>
+          <li>Upload the file to GitHub again (Add file → Upload files → Commit).</li>
+          <li>Share the plain site link. Old links will also show this same draw.</li>
+        </ol></div>
     </div>
     <div class="divider"></div>
     <button class="btn-ghost" id="logoutBtn" type="button" style="width:100%">🔒 Lock</button>
@@ -363,15 +377,20 @@ function makePins(names){
 
 /* ---------- current game ---------- */
 let game=null,gameCode='',chosen=-1;
+// A code in the file wins over every link and every saved copy, so the draw can't drift.
+const LOCKED=!!decode(GAME_CODE);
+// short ID so everyone can tell whether they're looking at the same draw
+function drawId(code){let x=2166136261;for(const c of code){x^=c.charCodeAt(0);x=Math.imul(x,16777619)>>>0}let s='';for(let i=0;i<4;i++){s+='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32];x=Math.floor(x/32)}return s}
 function currentCode(){
+  if(LOCKED)return GAME_CODE.trim().toLowerCase();
   const h=location.hash.replace(/^#/,'');
   if(decode(h))return h.toLowerCase();
-  if(decode(GAME_CODE))return GAME_CODE.trim().toLowerCase();
   const saved=st.get('ss-game');
   if(saved&&decode(saved))return saved;
   return '';
 }
 function setGame(g){
+  if(LOCKED)return;
   gameCode=encode(g);game=g;
   st.set('ss-game',gameCode);
   // previews (about:srcdoc) refuse URL changes, so this is best-effort only
@@ -434,6 +453,7 @@ $('gift').onclick=()=>{
     g.classList.remove('shake');g.classList.add('open');$('tapHint').classList.add('hide');
     const t=game.to[chosen];
     $('resultName').textContent=game.names[t]+' 🎁';
+    $('drawTag').textContent='Draw '+drawId(gameCode);
     $('resultBox').classList.remove('hide');confetti();
   },950);
 };
@@ -489,6 +509,9 @@ function openAdmin(){
 function closeAdmin(){$('adminOverlay').classList.add('hide');$('pairs').classList.add('hide');$('togglePairs').textContent='👀 Show'}
 function sameNames(a,b){return a.length===b.length&&a.every(x=>b.some(y=>norm(x)===norm(y)))}
 function showManage(){
+  $('manage').classList.toggle('locked',LOCKED);
+  $('lockedBox').classList.toggle('hide',!LOCKED);
+  if(LOCKED&&game){names=game.names.slice();dirty=false}
   if(game&&(!names.length||(!dirty&&!sameNames(names,game.names)))){names=game.names.slice();saveNames()}
   dirty=game?!sameNames(names,game.names):false;
   $('login').classList.add('hide');$('manage').classList.remove('hide');
@@ -607,13 +630,20 @@ $('addForm').addEventListener('submit',e=>{
 });
 $('clearBtn').onclick=()=>{if(!names.length)return;names=[];meta={fam:{},fix:{}};picked.clear();changed()};
 $('makeBtn').onclick=()=>{
+  if(LOCKED)return;
+  if(game&&!dirty&&$('reConfirm').classList.contains('hide')){$('reConfirm').classList.remove('hide');$('reConfirm').scrollIntoView({block:'center',behavior:'smooth'});return}
+  doDraw();
+};
+$('reNo').onclick=()=>$('reConfirm').classList.add('hide');
+$('reYes').onclick=()=>{$('reConfirm').classList.add('hide');doDraw()};
+function doDraw(){
   if(names.length<3){$('addMsg').className='msg';$('addMsg').textContent='You need at least 3 names.';return}
   const g=makeGame(names,meta);
   if(g.error){$('addMsg').className='msg';$('addMsg').textContent=g.error;$('addMsg').scrollIntoView({block:'center',behavior:'smooth'});return}
   setGame(g);dirty=false;renderList();renderAdminGame();
   $('addMsg').textContent='';
-  $('copyMsg').textContent='New draw is ready ✓ Share this link.';
-};
+  $('copyMsg').textContent='New draw is ready ✓ Now lock it (steps below) before anyone checks.';
+}
 
 // link + pairs editor (only when the game matches the name list)
 function renderAdminGame(){
@@ -622,7 +652,9 @@ function renderAdminGame(){
   renderRuleWarn();
   if(!ok)return;
   const hosted=/^(https?|file):$/.test(location.protocol);
-  $('linkOut').textContent=hosted?location.href.split('#')[0]+'#'+gameCode:'Upload this file to a website (e.g. Netlify Drop) to get a shareable link.';
+  document.querySelectorAll('.did').forEach(e=>e.textContent=drawId(gameCode));
+  const base=location.href.split('#')[0];
+  $('linkOut').textContent=!hosted?'Upload this file to a website (e.g. GitHub Pages) to get a shareable link.':(LOCKED?base:base+'#'+gameCode);
   $('copyLink').classList.toggle('hide',!hosted);
   renderPairs();
 }
@@ -637,12 +669,14 @@ function renderPairs(flash){
     game.names.forEach((m,j)=>{if(j===i||(j!==game.to[i]&&sameFam(n,m)))return;const o=document.createElement('option');o.value=j;
       o.textContent=m;if(game.to[i]===j)o.selected=true;sel.append(o)});
     sel.onchange=()=>changePair(i,+sel.value);
+    if(LOCKED)sel.disabled=true;
     row.append(g,a,sel);box.append(row);
   });
 }
 // set giver i -> new target d. Whoever was giving to d now gives to i's old pick,
 // so everyone still gives one gift and gets one gift.
 function changePair(i,d){
+  if(LOCKED)return;
   const to=game.to.slice(),n=to.length,old=to[i];
   if(old===d)return;
   const x=to.indexOf(d);
@@ -674,8 +708,10 @@ async function copy(text,okMsg){
 $('copyLink').onclick=()=>copy($('linkOut').textContent,'Link copied ✓ Now paste it into your group chat.');
 $('copyCode').onclick=()=>copy(gameCode,'Game code copied ✓');
 
-window.addEventListener('hashchange',()=>{const h=location.hash.replace(/^#/,'').toLowerCase();if(h!==gameCode)loadGame()});
+window.addEventListener('hashchange',()=>{if(LOCKED)return;const h=location.hash.replace(/^#/,'').toLowerCase();if(h!==gameCode)loadGame()});
 loadGame();
+// with a locked draw, tidy away any old #... from the address so it can't be passed on
+if(LOCKED&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 }
 </script>
 </body>
